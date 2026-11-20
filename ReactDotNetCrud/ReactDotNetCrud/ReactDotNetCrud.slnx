@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReactDotNetCrud.Api/ReactDotNetCrud.Api.csproj" />
+    <Project Path="src/ReactDotNetCrud.Application/ReactDotNetCrud.Application.csproj" />
+    <Project Path="src/ReactDotNetCrud.Domain/ReactDotNetCrud.Domain.csproj" />
+    <Project Path="src/ReactDotNetCrud.Infrastructure/ReactDotNetCrud.Infrastructure.csproj" />
+  </Folder>
+</Solution>
