@@ -1,14 +1,10 @@
 
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { register } from '../services/authService';
 
-type RegisterPageProps = {
-  onNavigateToLogin: () => void;
-};
-
-export function RegisterPage({
-  onNavigateToLogin
-}: RegisterPageProps) {
+export function RegisterPage() {
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,8 +14,8 @@ export function RegisterPage({
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event: any) {
+   
     event.preventDefault();
-
     setError('');
     setSuccess('');
 
@@ -49,6 +45,9 @@ export function RegisterPage({
       setEmail('');
       setPassword('');
       setConfirmPassword('');
+
+      navigate('/login', { replace: true });
+
     } catch (error: any) {
       setError(error.message || 'An unexpected error occurred.');
     } finally {
@@ -138,13 +137,9 @@ export function RegisterPage({
 
         <p className="register-link">
           Already have an account?{' '}
-          <button
-            type="button"
-            className="text-link"
-            onClick={onNavigateToLogin}
-          >
+          <Link to="/login" className="text-link">
             Sign in
-          </button>
+          </Link>
         </p>
       </div>
     </div>

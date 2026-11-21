@@ -1,0 +1,58 @@
+
+import {
+  createContext,
+  useContext,
+  useState,
+  type ReactNode
+} from 'react';
+
+type AuthContextType = {
+  token: string | null;
+  isAuthenticated: boolean;
+  setAuthToken: (token: string) => void;
+  logout: () => void;
+};
+
+//cria um contexto que os componente poderam acessar para saber se o usuario esta logado ou nao, e tambem para setar o token de autenticacao
+const AuthContext = createContext<AuthContextType | undefined>( undefined );
+
+type AuthProviderProps = {
+    children: ReactNode;
+};
+
+//children sao os componentes colocados dentro do AuthProvider, que terao acesso ao contexto de autenticacao
+export function AuthProvider({ children }: AuthProviderProps) {
+    const [token, setToken] = useState<string | null>(null);
+
+    const isAuthenticated = token !== null;
+
+    function setAuthToken(newToken: string | null) {
+        setToken(newToken);
+    }
+
+    function logout() {
+        setToken(null);
+    }
+    return (
+    <AuthContext.Provider
+      value={{
+        token,
+        isAuthenticated,
+        setAuthToken,
+        logout
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+    );
+}
+
+export function useAuth() {
+    const context = useContext(AuthContext);        
+    if(context === undefined) {
+        throw new Error('useAuth must be used within an AuthProvider');
+    }   
+
+    return context;
+
+}
