@@ -33,6 +33,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     function logout() {
         setToken(null);
     }
+    
     return (
     <AuthContext.Provider
       value={{
