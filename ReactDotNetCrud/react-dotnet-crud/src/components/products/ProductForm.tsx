@@ -7,7 +7,7 @@ type ProductFormProps = {
     initialValues: CreateProductRequest;
     isEditing: boolean;
     saving: boolean;
-    onSave: (product: CreateProductRequest) => Promise<void>; //dispara o evento do filho para o pai, passando o produto como argumento
+    onSave: (product: CreateProductRequest) => Promise<void>; //calllback function dispara o evento do filho para o pai, passando o produto como argumento
     onCancel: () => void;
 };
 
@@ -57,7 +57,7 @@ export function ProductForm({ initialValues,
             name,
             price
         };
-        
+
         await onSave(request);
     }
 
