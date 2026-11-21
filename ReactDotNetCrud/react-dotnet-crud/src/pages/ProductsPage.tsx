@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from 'react';
-
 import type {
   Product,
   CreateProductRequest,
@@ -13,6 +12,9 @@ import {
   updateProduct,
   deleteProduct
 } from '../services/productService';
+
+import {ProductTable} from '../components/products/ProductTable';
+//import { ProductForm } from '../components/products/ProductForm';
 
 export function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -140,7 +142,14 @@ export function ProductsPage() {
     }
   }
 
-  async function handleDelete(product: Product) {
+  async function handleDelete(productId: number) {
+    const product = products.find((p) => p.id === productId);
+
+    if (!product) {
+      setError('Product not found.');
+      return;
+    }
+
     const confirmed = window.confirm(
       `Are you sure you want to delete "${product.name}"?`
     );
@@ -177,137 +186,99 @@ export function ProductsPage() {
   }
 
   return (
-    <section className="products-page">
-      <h2>Products</h2>
+        <section className="products-page">
+            <h2>Products</h2>
 
-      <form onSubmit={handleSubmit}>
-        <h3>
-          {editingProductId !== null
-            ? 'Edit product'
-            : 'Add new product'}
-        </h3>
+            <form onSubmit={handleSubmit}>
+                <h3>
+                    {editingProductId !== null
+                        ? 'Edit product'
+                        : 'Add new product'}
+                </h3>
 
-        <div className="form-group">
-          <label htmlFor="product-name">
-            Product name
-          </label>
+                <div className="form-group">
+                    <label htmlFor="product-name">
+                        Product name
+                    </label>
 
-          <input
-            id="product-name"
-            type="text"
-            value={form.name}
-            onChange={(event) =>
-              setForm((previous) => ({
-                ...previous,
-                name: event.target.value
-              }))
-            }
-            placeholder="Product name"
-            disabled={saving || deletingId !== null}
-            required
-          />
-        </div>
+                    <input
+                        id="product-name"
+                        type="text"
+                        value={form.name}
+                        onChange={(event) =>
+                            setForm((previous) => ({
+                                ...previous,
+                                name: event.target.value
+                            }))
+                        }
+                        placeholder="Product name"
+                        disabled={saving || deletingId !== null}
+                        required
+                    />
+                </div>
 
-        <div className="form-group">
-          <label htmlFor="product-price">
-            Price
-          </label>
+                <div className="form-group">
+                    <label htmlFor="product-price">
+                        Price
+                    </label>
 
-          <input
-            id="product-price"
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={form.price}
-            onChange={(event) =>
-              setForm((previous) => ({
-                ...previous,
-                price: parseFloat(event.target.value) || 0
-              }))
-            }
-            placeholder="0.00"
-            disabled={saving || deletingId !== null}
-            required
-          />
-        </div>
+                    <input
+                        id="product-price"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={form.price}
+                        onChange={(event) =>
+                            setForm((previous) => ({
+                                ...previous,
+                                price: parseFloat(event.target.value) || 0
+                            }))
+                        }
+                        placeholder="0.00"
+                        disabled={saving || deletingId !== null}
+                        required
+                    />
+                </div>
 
-        <button
-          type="submit"
-          disabled={saving || deletingId !== null}
-        >
-          {saving
-            ? 'Saving...'
-            : editingProductId !== null
-              ? 'Update Product'
-              : 'Add Product'}
-        </button>
-
-        {editingProductId !== null && (
-          <button
-            type="button"
-            onClick={handleCancelEdit}
-            disabled={saving || deletingId !== null}
-          >
-            Cancel
-          </button>
-        )}
-      </form>
-
-      {error && (
-        <p role="alert">{error}</p>
-      )}
-
-      {success && (
-        <p role="status">{success}</p>
-      )}
-
-      <h3>Product list</h3>
-
-      {loading ? (
-        <p>Loading products...</p>
-      ) : products.length === 0 ? (
-        <p>No products found.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Price</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {products.map((product) => (
-              <tr key={product.id}>
-                <td>{product.id}</td>
-                <td>{product.name}</td>
-                <td>{product.price.toFixed(2)}</td>
-                <td>
-                  <button
-                    type="button"
-                    onClick={() => handleEdit(product)}
+                <button
+                    type="submit"
                     disabled={saving || deletingId !== null}
-                  >
-                    Edit
-                  </button>
+                >
+                    {saving
+                        ? 'Saving...'
+                        : editingProductId !== null
+                            ? 'Update Product'
+                            : 'Add Product'}
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => void handleDelete(product)}
-                    disabled={saving || deletingId !== null}
-                  >
-                    {deletingId === product.id
-                      ? 'Deleting...'
-                      : 'Delete'}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
-  );
+                {editingProductId !== null && (
+                    <button
+                        type="button"
+                        onClick={handleCancelEdit}
+                        disabled={saving || deletingId !== null}
+                    >
+                        Cancel
+                    </button>
+                )}
+            </form>
+
+            {error && (
+                <p role="alert">{error}</p>
+            )}
+
+            {success && (
+                <p role="status">{success}</p>
+            )}
+
+            <h3>Product list</h3>
+            <ProductTable
+                products={products}
+                loading={loading}
+                saving={saving}
+                deletingId={deletingId}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+            />
+        </section>
+    );
 }
