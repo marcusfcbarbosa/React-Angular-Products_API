@@ -1,18 +1,29 @@
-import { useState } from "react";
+import { useState, type SubmitEvent } from 'react';
 import type { CreateProductRequest } from "../../models/Product";
 
 
+//esse é como se fosse output do angular, ou seja, o pai vai passar para o filho, e o filho vai disparar um evento para o pai, passando o produto como argumento
 type ProductFormProps = {
     initialValues: CreateProductRequest;
     isEditing: boolean;
+    saving: boolean;
+    onSave: (product: CreateProductRequest) => Promise<void>; //dispara o evento do filho para o pai, passando o produto como argumento
+    onCancel: () => void;
 };
 
-export function ProductForm({ initialValues, isEditing }: ProductFormProps) {
+export function ProductForm({ initialValues,
+    isEditing,
+    saving,
+    onSave,
+    onCancel
+}: ProductFormProps) {
     //const [form, setForm] = useState<CreateProductRequest>(initialValues);
     const [form, setForm] = useState<CreateProductRequest>({
         name: initialValues.name,
         price: initialValues.price
     });
+
+    const [validationError, setvalidationError] = useState('');
 
     function handleNameChange(value: string) {
 
@@ -29,9 +40,30 @@ export function ProductForm({ initialValues, isEditing }: ProductFormProps) {
         }));
     }
 
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        setvalidationError('');
+
+        const name = form.name.trim();
+        const price = form.price;
+
+        if (!name || !Number.isFinite(price) || price <= 0) {
+            setvalidationError('Please enter a valid name and price.');
+            return;
+        }
+
+        const request: CreateProductRequest = {
+            name,
+            price
+        };
+        
+        await onSave(request);
+    }
+
 
     return (
-        <form>
+        <form onSubmit={(event) => void handleSubmit(event)}>
             <h3>
                 {isEditing ? 'Edit product' : 'Add new product'}
             </h3>
@@ -49,6 +81,8 @@ export function ProductForm({ initialValues, isEditing }: ProductFormProps) {
                         handleNameChange(event.target.value)
                     }
                     placeholder="Product name"
+                    disabled={saving}
+                    required
                 />
             </div>
 
@@ -63,16 +97,43 @@ export function ProductForm({ initialValues, isEditing }: ProductFormProps) {
                     min="0.01"
                     step="0.01"
                     value={form.price}
-                    onChange={(event) => handlePriceChange(parseFloat(event.target.value) || 0)}
+                    onChange={(event) =>
+                        handlePriceChange(
+                            parseFloat(event.target.value) || 0
+                        )
+                    }
                     placeholder="0.00"
+                    disabled={saving}
+                    required
                 />
             </div>
 
-            <button type="button">
-                {isEditing ? 'Update Product' : 'Add Product'}
+            {validationError && (
+                <p role="alert">
+                    {validationError}
+                </p>
+            )}
+
+            <button type="submit" disabled={saving}>
+                {saving
+                    ? 'Saving...'
+                    : isEditing
+                        ? 'Update Product'
+                        : 'Add Product'}
             </button>
+
+            {isEditing && (
+                <button
+                    type="button"
+                    onClick={onCancel}
+                    disabled={saving}
+                >
+                    Cancel
+                </button>
+            )}
         </form>
     );
 }
+
 
 
