@@ -14,6 +14,7 @@ type AuthContextType = {
 };
 
 
+const TOKEN_KEY = 'auth_token';
 
 //cria um contexto que os componente poderam acessar para saber se o usuario esta logado ou nao, e tambem para setar o token de autenticacao
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
