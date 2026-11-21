@@ -3,3 +3,9 @@ export type Product = {
     name:string;
     price:number;
 };
+
+
+export type CreateProductRequest = {
+    name:string;
+    price:number;
+};
