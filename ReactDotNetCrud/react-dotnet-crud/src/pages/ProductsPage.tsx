@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Product, CreateProductRequest } from "../models/Product";
-import { createProduct, getProducts } from "../services/productService";
+import type { Product, CreateProductRequest, UpdateProductRequest } from "../models/Product";
+import { createProduct, getProducts, updateProduct } from "../services/productService";
 
 export function ProductsPage() {
 
@@ -9,6 +9,7 @@ export function ProductsPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState('');
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -39,6 +40,26 @@ export function ProductsPage() {
     };
   }, []);
 
+  async function handleEdit(product: Product) {
+    setError(null);
+    setSuccess('');
+    setForm({
+      name: product.name,
+      price: product.price
+    });
+    setEditingProductId(product.id);
+  }
+
+  async function handleCancelEdit() {
+    setError(null);
+    setSuccess('');
+    setForm({
+      name: '',
+      price: 0
+    });
+    setEditingProductId(null);
+  }
+
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,16 +74,25 @@ export function ProductsPage() {
       return;
     }
 
-    const request: CreateProductRequest = {
+    const request: CreateProductRequest | UpdateProductRequest = {
       name,
       price
     };
 
     try {
       setSaving(true);
-      await createProduct(request);
+      if (editingProductId === null) {
+        await createProduct(request);
+      } else {
+        await updateProduct(editingProductId, request);
+      }
+
+      setForm({ name: '', price: 0 });
+      setEditingProductId(null);
+      
       const updatedProducts = await getProducts();
       setProducts(updatedProducts);
+
       setForm({ name: '', price: 0 });
       setSuccess('Product created successfully.');
 
@@ -94,7 +124,11 @@ export function ProductsPage() {
       <h2>Products</h2>
 
       <form onSubmit={handleSubmit}>
-        <h3>Add new product</h3>
+        <h3>
+          {editingProductId !== null
+            ? 'Edit product'
+            : 'Add new product'}
+        </h3>
 
         <div className="form-group">
           <label htmlFor="product-name">
@@ -127,10 +161,11 @@ export function ProductsPage() {
             min="0.01"
             step="0.01"
             value={form.price}
-            onChange={(event) => setForm((previous) => ({
-              ...previous,
-              price: parseFloat(event.target.value) || 0
-            }))
+            onChange={(event) =>
+              setForm((previous) => ({
+                ...previous,
+                price: parseFloat(event.target.value) || 0
+              }))
             }
             placeholder="0.00"
             required
@@ -138,8 +173,22 @@ export function ProductsPage() {
         </div>
 
         <button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : 'Add Product'}
+          {saving
+            ? 'Saving...'
+            : editingProductId !== null
+              ? 'Update Product'
+              : 'Add Product'}
         </button>
+
+        {editingProductId !== null && (
+          <button
+            type="button"
+            onClick={handleCancelEdit}
+            disabled={saving}
+          >
+            Cancel
+          </button>
+        )}
       </form>
 
       {error && (
@@ -163,6 +212,7 @@ export function ProductsPage() {
               <th>ID</th>
               <th>Name</th>
               <th>Price</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -172,6 +222,15 @@ export function ProductsPage() {
                 <td>{product.id}</td>
                 <td>{product.name}</td>
                 <td>{product.price.toFixed(2)}</td>
+                <td>
+                  <button
+                    type="button"
+                    onClick={() => handleEdit(product)}
+                    disabled={saving}
+                  >
+                    Edit
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -179,5 +238,4 @@ export function ProductsPage() {
       )}
     </section>
   );
-
 }
