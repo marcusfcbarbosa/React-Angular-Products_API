@@ -24,3 +24,10 @@ export async function updateProduct(id: number, product: UpdateProductRequest): 
         body: JSON.stringify(product),
     });
 }
+
+
+export async function deleteProduct(id: number): Promise<void> {
+    return apiClient<void>(`/api/products/${id}`, {
+        method: 'DELETE',
+    });
+}

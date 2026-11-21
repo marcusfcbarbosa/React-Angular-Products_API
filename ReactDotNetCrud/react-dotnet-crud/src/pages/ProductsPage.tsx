@@ -1,15 +1,30 @@
-import { useEffect, useState } from "react";
-import type { Product, CreateProductRequest, UpdateProductRequest } from "../models/Product";
-import { createProduct, getProducts, updateProduct } from "../services/productService";
+
+import { useEffect, useState } from 'react';
+
+import type {
+  Product,
+  CreateProductRequest,
+  UpdateProductRequest
+} from '../models/Product';
+
+import {
+  createProduct,
+  getProducts,
+  updateProduct,
+  deleteProduct
+} from '../services/productService';
 
 export function ProductsPage() {
-
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState('');
-  const [editingProductId, setEditingProductId] = useState<number | null>(null);
+
+  const [editingProductId, setEditingProductId] = useState<number | null>(
+    null
+  );
 
   const [form, setForm] = useState({
     name: '',
@@ -18,58 +33,73 @@ export function ProductsPage() {
 
   useEffect(() => {
     let active = true;
+
     async function loadProducts() {
       try {
         setLoading(true);
         setError(null);
+
         const response = await getProducts();
+
         if (active) {
           setProducts(response);
         }
       } catch (error: any) {
-        setError("Failed to load products.");
+        if (active) {
+          setError('Failed to load products.');
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
-    void loadProducts();//declare a funcao nao significa que ela sera executada, por isso o void, para executar a funcao loadProducts
+    void loadProducts();
 
     return () => {
       active = false;
     };
   }, []);
 
-  async function handleEdit(product: Product) {
-    setError(null);
-    setSuccess('');
-    setForm({
-      name: product.name,
-      price: product.price
-    });
-    setEditingProductId(product.id);
-  }
-
-  async function handleCancelEdit() {
-    setError(null);
-    setSuccess('');
+  function resetForm() {
+    setEditingProductId(null);
     setForm({
       name: '',
       price: 0
     });
-    setEditingProductId(null);
   }
 
+  function handleEdit(product: Product) {
+    setEditingProductId(product.id);
 
-  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    setForm({
+      name: product.name,
+      price: product.price
+    });
+
+    setError(null);
+    setSuccess('');
+  }
+
+  function handleCancelEdit() {
+    resetForm();
+    setError(null);
+    setSuccess('');
+  }
+
+  async function handleSubmit(
+    event: React.SubmitEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
     setError(null);
     setSuccess('');
 
     const name = form.name.trim();
     const price = form.price;
 
-    if (name === '' || price <= 0) {
+    if (!name || !Number.isFinite(price) || price <= 0) {
       setError('Please fill in all fields with valid values.');
       return;
     }
@@ -81,44 +111,71 @@ export function ProductsPage() {
 
     try {
       setSaving(true);
-      if (editingProductId === null) {
-        await createProduct(request);
-      } else {
+
+      if (editingProductId !== null) {
         await updateProduct(editingProductId, request);
+      } else {
+        await createProduct(request);
       }
 
-      setForm({ name: '', price: 0 });
-      setEditingProductId(null);
-      
       const updatedProducts = await getProducts();
+
       setProducts(updatedProducts);
 
-      setForm({ name: '', price: 0 });
-      setSuccess('Product created successfully.');
+      setSuccess(
+        editingProductId !== null
+          ? 'Product updated successfully!'
+          : 'Product created successfully!'
+      );
 
+      resetForm();
     } catch (error: any) {
-      setError('Failed to create product.');
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to save product.'
+      );
     } finally {
       setSaving(false);
     }
+  }
 
-    if (loading) {
-      return (
-        <section>
-          <h2>Products</h2>
-          <p>Loading products...</p>
-        </section>
-      );
+  async function handleDelete(product: Product) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${product.name}"?`
+    );
+
+    if (!confirmed) {
+      return;
     }
-    if (error) {
-      return (
-        <section>
-          <h2>Products</h2>
-          <p role="alert">{error}</p>
-        </section>
+
+    try {
+      setDeletingId(product.id);
+      setError(null);
+      setSuccess('');
+
+      await deleteProduct(product.id);
+
+      setProducts((previous) =>
+        previous.filter((item) => item.id !== product.id)
       );
+
+      if (editingProductId === product.id) {
+        resetForm();
+      }
+
+      setSuccess('Product deleted successfully!');
+    } catch (error: any) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to delete product.'
+      );
+    } finally {
+      setDeletingId(null);
     }
   }
+
   return (
     <section className="products-page">
       <h2>Products</h2>
@@ -146,6 +203,7 @@ export function ProductsPage() {
               }))
             }
             placeholder="Product name"
+            disabled={saving || deletingId !== null}
             required
           />
         </div>
@@ -168,11 +226,15 @@ export function ProductsPage() {
               }))
             }
             placeholder="0.00"
+            disabled={saving || deletingId !== null}
             required
           />
         </div>
 
-        <button type="submit" disabled={saving}>
+        <button
+          type="submit"
+          disabled={saving || deletingId !== null}
+        >
           {saving
             ? 'Saving...'
             : editingProductId !== null
@@ -184,7 +246,7 @@ export function ProductsPage() {
           <button
             type="button"
             onClick={handleCancelEdit}
-            disabled={saving}
+            disabled={saving || deletingId !== null}
           >
             Cancel
           </button>
@@ -226,9 +288,19 @@ export function ProductsPage() {
                   <button
                     type="button"
                     onClick={() => handleEdit(product)}
-                    disabled={saving}
+                    disabled={saving || deletingId !== null}
                   >
                     Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(product)}
+                    disabled={saving || deletingId !== null}
+                  >
+                    {deletingId === product.id
+                      ? 'Deleting...'
+                      : 'Delete'}
                   </button>
                 </td>
               </tr>
