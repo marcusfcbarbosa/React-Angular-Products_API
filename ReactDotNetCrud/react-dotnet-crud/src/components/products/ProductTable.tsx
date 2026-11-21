@@ -1,9 +1,11 @@
 
-import type { Product } from "../../models/Product";
+import type { Product } from '../../models/Product';
 
 type ProductTableProps = {
     products: Product[];
     loading: boolean;
+    saving: boolean;
+    deletingId: number | null;
     onEdit: (product: Product) => void;
     onDelete: (productId: number) => Promise<void>;
 };
@@ -11,6 +13,8 @@ type ProductTableProps = {
 export function ProductTable({
     products,
     loading,
+    saving,
+    deletingId,
     onEdit,
     onDelete
 }: ProductTableProps) {
@@ -45,6 +49,7 @@ export function ProductTable({
                             <button
                                 type="button"
                                 onClick={() => onEdit(product)}
+                                disabled={saving || deletingId !== null}
                             >
                                 Edit
                             </button>
@@ -52,8 +57,11 @@ export function ProductTable({
                             <button
                                 type="button"
                                 onClick={() => void onDelete(product.id)}
+                                disabled={saving || deletingId !== null}
                             >
-                                Delete
+                                {deletingId === product.id
+                                    ? 'Deleting...'
+                                    : 'Delete'}
                             </button>
                         </td>
                     </tr>
