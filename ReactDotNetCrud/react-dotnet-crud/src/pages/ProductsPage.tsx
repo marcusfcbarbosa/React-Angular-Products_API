@@ -13,8 +13,8 @@ import {
   deleteProduct
 } from '../services/productService';
 
-import {ProductTable} from '../components/products/ProductTable';
-//import { ProductForm } from '../components/products/ProductForm';
+import { ProductTable } from '../components/products/ProductTable';
+import { ProductForm } from '../components/products/ProductForm';
 
 export function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -24,14 +24,15 @@ export function ProductsPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState('');
 
-  const [editingProductId, setEditingProductId] = useState<number | null>(
-    null
-  );
-
-  const [form, setForm] = useState({
+  const [formVersion, setFormVersion] = useState(0);
+  const [initialValues, setInitialValues] = useState<CreateProductRequest>({
     name: '',
     price: 0
   });
+
+  const [editingProductId, setEditingProductId] = useState<number | null>(
+    null
+  );
 
   useEffect(() => {
     let active = true;
@@ -66,16 +67,14 @@ export function ProductsPage() {
 
   function resetForm() {
     setEditingProductId(null);
-    setForm({
-      name: '',
-      price: 0
-    });
+    
   }
 
   function handleEdit(product: Product) {
     setEditingProductId(product.id);
 
-    setForm({
+    setFormVersion((previous) => previous + 1);
+    setInitialValues({
       name: product.name,
       price: product.price
     });
@@ -90,27 +89,10 @@ export function ProductsPage() {
     setSuccess('');
   }
 
-  async function handleSubmit(
-    event: React.SubmitEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
+  async function handleSave(request: CreateProductRequest | UpdateProductRequest) {
 
     setError(null);
     setSuccess('');
-
-    const name = form.name.trim();
-    const price = form.price;
-
-    if (!name || !Number.isFinite(price) || price <= 0) {
-      setError('Please fill in all fields with valid values.');
-      return;
-    }
-
-    const request: CreateProductRequest | UpdateProductRequest = {
-      name,
-      price
-    };
-
     try {
       setSaving(true);
 
@@ -121,22 +103,18 @@ export function ProductsPage() {
       }
 
       const updatedProducts = await getProducts();
-
       setProducts(updatedProducts);
-
+      resetForm();
+      setFormVersion((prev) => prev + 1);
       setSuccess(
         editingProductId !== null
           ? 'Product updated successfully!'
           : 'Product created successfully!'
       );
 
-      resetForm();
     } catch (error: any) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : 'Failed to save product.'
-      );
+
+      setError(error instanceof Error ? error.message : 'Failed to save product.');
     } finally {
       setSaving(false);
     }
@@ -186,99 +164,36 @@ export function ProductsPage() {
   }
 
   return (
-        <section className="products-page">
-            <h2>Products</h2>
+    <section className="products-page">
+      <h2>Products</h2>
 
-            <form onSubmit={handleSubmit}>
-                <h3>
-                    {editingProductId !== null
-                        ? 'Edit product'
-                        : 'Add new product'}
-                </h3>
+      <ProductForm
+        key={formVersion}
+        initialValues={initialValues}
+        isEditing={editingProductId !== null}
+        saving={saving || deletingId !== null}
+        onSave={handleSave}
+        onCancel={handleCancelEdit}
+      />
 
-                <div className="form-group">
-                    <label htmlFor="product-name">
-                        Product name
-                    </label>
+      {error && (
+        <p role="alert">{error}</p>
+      )}
 
-                    <input
-                        id="product-name"
-                        type="text"
-                        value={form.name}
-                        onChange={(event) =>
-                            setForm((previous) => ({
-                                ...previous,
-                                name: event.target.value
-                            }))
-                        }
-                        placeholder="Product name"
-                        disabled={saving || deletingId !== null}
-                        required
-                    />
-                </div>
+      {success && (
+        <p role="status">{success}</p>
+      )}
 
-                <div className="form-group">
-                    <label htmlFor="product-price">
-                        Price
-                    </label>
+      <h3>Product list</h3>
 
-                    <input
-                        id="product-price"
-                        type="number"
-                        min="0.01"
-                        step="0.01"
-                        value={form.price}
-                        onChange={(event) =>
-                            setForm((previous) => ({
-                                ...previous,
-                                price: parseFloat(event.target.value) || 0
-                            }))
-                        }
-                        placeholder="0.00"
-                        disabled={saving || deletingId !== null}
-                        required
-                    />
-                </div>
-
-                <button
-                    type="submit"
-                    disabled={saving || deletingId !== null}
-                >
-                    {saving
-                        ? 'Saving...'
-                        : editingProductId !== null
-                            ? 'Update Product'
-                            : 'Add Product'}
-                </button>
-
-                {editingProductId !== null && (
-                    <button
-                        type="button"
-                        onClick={handleCancelEdit}
-                        disabled={saving || deletingId !== null}
-                    >
-                        Cancel
-                    </button>
-                )}
-            </form>
-
-            {error && (
-                <p role="alert">{error}</p>
-            )}
-
-            {success && (
-                <p role="status">{success}</p>
-            )}
-
-            <h3>Product list</h3>
-            <ProductTable
-                products={products}
-                loading={loading}
-                saving={saving}
-                deletingId={deletingId}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-            />
-        </section>
-    );
+      <ProductTable
+        products={products}
+        loading={loading}
+        saving={saving}
+        deletingId={deletingId}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+    </section>
+  );
 }
