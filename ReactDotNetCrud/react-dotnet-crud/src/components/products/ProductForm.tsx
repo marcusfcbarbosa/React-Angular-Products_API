@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import type { CreateProductRequest } from "../../models/Product";
 
 
@@ -25,6 +25,12 @@ export function ProductForm({ initialValues,
 
     const [validationError, setvalidationError] = useState('');
 
+    const nameInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        nameInputRef.current?.focus();
+    }, []);
+
     function handleNameChange(value: string) {
 
         setForm((previousForm) => ({
@@ -49,7 +55,9 @@ export function ProductForm({ initialValues,
         const price = form.price;
 
         if (!name || !Number.isFinite(price) || price <= 0) {
+
             setvalidationError('Please enter a valid name and price.');
+            nameInputRef.current?.focus();
             return;
         }
 
@@ -63,10 +71,8 @@ export function ProductForm({ initialValues,
 
 
     return (
-        <form onSubmit={(event) => void handleSubmit(event)}>
-            <h3>
-                {isEditing ? 'Edit product' : 'Add new product'}
-            </h3>
+        <form onSubmit={event => void handleSubmit(event)}>
+            <h3>{isEditing ? 'Edit product' : 'Add new product'}</h3>
 
             <div className="form-group">
                 <label htmlFor="product-name">
@@ -74,12 +80,11 @@ export function ProductForm({ initialValues,
                 </label>
 
                 <input
+                    ref={nameInputRef}
                     id="product-name"
                     type="text"
                     value={form.name}
-                    onChange={(event) =>
-                        handleNameChange(event.target.value)
-                    }
+                    onChange={event => handleNameChange(event.target.value)}
                     placeholder="Product name"
                     disabled={saving}
                     required
@@ -97,10 +102,8 @@ export function ProductForm({ initialValues,
                     min="0.01"
                     step="0.01"
                     value={form.price}
-                    onChange={(event) =>
-                        handlePriceChange(
-                            parseFloat(event.target.value) || 0
-                        )
+                    onChange={event =>
+                        handlePriceChange(parseFloat(event.target.value) || 0)
                     }
                     placeholder="0.00"
                     disabled={saving}
@@ -109,9 +112,7 @@ export function ProductForm({ initialValues,
             </div>
 
             {validationError && (
-                <p role="alert">
-                    {validationError}
-                </p>
+                <p role="alert">{validationError}</p>
             )}
 
             <button type="submit" disabled={saving}>
@@ -134,6 +135,7 @@ export function ProductForm({ initialValues,
         </form>
     );
 }
+
 
 
 
