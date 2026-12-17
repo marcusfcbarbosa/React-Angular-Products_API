@@ -4,6 +4,31 @@
 
     <app-product-summary />
 
+    <div class="mb-6 flex justify-end">
+
+      <button
+        type="button"
+        (click)="toggleNotifications()"
+        class="rounded-lg bg-purple-600 px-5 py-3
+               font-medium text-white
+               hover:bg-purple-700">
+
+        {{
+          showNotifications()
+            ? 'Hide Notifications'
+            : 'Show Notifications'
+        }}
+
+      </button>
+
+    </div>
+
+    @if (showNotifications()) {
+
+      <app-product-notification />
+
+    }
+
     <app-product-list />
 
   </main>

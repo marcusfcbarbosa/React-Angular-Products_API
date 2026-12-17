@@ -9,6 +9,10 @@ import {
 } from '../../services/product-state';
 
 import {
+  ProductNotificationService
+} from '../../services/product-notification';
+
+import {
   ProductCard
 } from '../../components/product-card/product-card';
 
@@ -23,7 +27,8 @@ import {
 export class ProductList implements OnInit {
 
   constructor(
-    public readonly productState: ProductStateService
+    public readonly productState: ProductStateService,
+    private readonly notificationService: ProductNotificationService
   ) {}
 
   ngOnInit(): void {
@@ -35,10 +40,18 @@ export class ProductList implements OnInit {
   }
 
   async removeProduct(id: number): Promise<void> {
+
     if (
       this.productState.loading() ||
       this.productState.deleting()
     ) {
+      return;
+    }
+
+    const product = this.productState.products()
+      .find(product => product.id === id);
+
+    if (!product) {
       return;
     }
 
@@ -51,5 +64,15 @@ export class ProductList implements OnInit {
     }
 
     await this.productState.deleteProduct(id);
+
+    if (this.productState.error()) {
+      return;
+    }
+
+    this.notificationService.notify(
+      `${product.name} deleted successfully!`
+    );
+
+    this.notificationService.incrementOperations();
   }
 }
