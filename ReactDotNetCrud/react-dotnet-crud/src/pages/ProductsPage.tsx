@@ -30,17 +30,16 @@ export function ProductsPage() {
     price: 0
   });
 
+  const productSummary = useMemo(() => {
+    return {
+      totalProducts: products.length,
+      totalPrice: products.reduce(
+        (total, product) => total + product.price,
+        0
+      )
+    };
+  }, [products]);
 
-    const productSummary = useMemo(() => {
-        return {
-            totalProducts: products.length,
-            totalPrice: products.reduce(
-                (total, product) => total + product.price,
-                0
-            )
-        };
-    }, [products]);
-    
   const [editingProductId, setEditingProductId] = useState<number | null>(
     null
   );
@@ -87,22 +86,20 @@ export function ProductsPage() {
     setFormVersion((previous) => previous + 1);
   }
 
-
   //auxiliar na renderizacao componentes filhos evitando mudanças desnecessarias
-  
   const handleEdit = useCallback((product: Product) => {
     setEditingProductId(product.id);
 
     setInitialValues({
-        name: product.name,
-        price: product.price
+      name: product.name,
+      price: product.price
     });
 
     setFormVersion(previous => previous + 1);
 
     setError(null);
     setSuccess('');
-}, []);
+  }, []);
 
   function handleCancelEdit() {
     resetForm();
@@ -185,48 +182,48 @@ export function ProductsPage() {
   }
 
   return (
-        <section className="products-page">
-            <h2>Products</h2>
+    <section className="products-page">
+      <h2>Products</h2>
 
-            <ProductForm
-                key={formVersion}
-                initialValues={initialValues}
-                isEditing={editingProductId !== null}
-                saving={saving || deletingId !== null}
-                onSave={handleSave}
-                onCancel={handleCancelEdit}
-            />
+      <ProductForm
+        key={formVersion}
+        initialValues={initialValues}
+        isEditing={editingProductId !== null}
+        saving={saving || deletingId !== null}
+        onSave={handleSave}
+        onCancel={handleCancelEdit}
+      />
 
-            {error && (
-                <p role="alert">{error}</p>
-            )}
+      {error && (
+        <p role="alert">{error}</p>
+      )}
 
-            {success && (
-                <p role="status">{success}</p>
-            )}
+      {success && (
+        <p role="status">{success}</p>
+      )}
 
-            <h3>Product summary</h3>
+      <h3>Product summary</h3>
 
-            <div className="product-summary">
-                <p>
-                    Total products: {productSummary.totalProducts}
-                </p>
+      <div className="product-summary">
+        <p>
+          Total products: {productSummary.totalProducts}
+        </p>
 
-                <p>
-                    Total value: {productSummary.totalPrice.toFixed(2)}
-                </p>
-            </div>
+        <p>
+          Total value: {productSummary.totalPrice.toFixed(2)}
+        </p>
+      </div>
 
-            <h3>Product list</h3>
+      <h3>Product list</h3>
 
-            <ProductTable
-                products={products}
-                loading={loading}
-                saving={saving}
-                deletingId={deletingId}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-            />
-        </section>
-    );
+      <ProductTable
+        products={products}
+        loading={loading}
+        saving={saving}
+        deletingId={deletingId}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+    </section>
+  );
 }

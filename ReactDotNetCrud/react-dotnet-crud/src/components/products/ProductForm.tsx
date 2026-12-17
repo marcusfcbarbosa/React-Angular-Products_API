@@ -73,12 +73,10 @@ export function ProductForm({ initialValues,
     return (
         <form onSubmit={event => void handleSubmit(event)}>
             <h3>{isEditing ? 'Edit product' : 'Add new product'}</h3>
-
             <div className="form-group">
                 <label htmlFor="product-name">
                     Product name
                 </label>
-
                 <input
                     ref={nameInputRef}
                     id="product-name"

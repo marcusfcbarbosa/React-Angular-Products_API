@@ -6,7 +6,6 @@ import { useAuth } from'../contexts/AuthContext';
 
 export function LoginPage() {
   const navigate = useNavigate();
-    
   //Custom hook to access the authentication context
   const { setAuthToken } = useAuth();
 
@@ -31,7 +30,6 @@ export function LoginPage() {
         throw new Error('Authentication token was not returned.');
       }
 
-      console.log('Login successful');
       setAuthToken(response.token);
       navigate('/dashboard', { replace: true });
 
