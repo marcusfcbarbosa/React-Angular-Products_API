@@ -6,7 +6,7 @@ using ReactDotNetCrud.Domain.Entities;
 using ReactDotNetCrud.Infrastructure.Persistence;
 namespace ReactDotNetCrud.Api.Controllers;
 [ApiController]
-[Authorize]
+//[Authorize]
 [Route("api/products")]
 public class ProductsController(ApplicationDbContext db) : ControllerBase
 {

@@ -1,0 +1,39 @@
+<div class="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+
+  <div class="rounded-xl bg-white p-6 shadow-sm">
+
+    <p class="text-sm text-slate-500">
+      Total Products
+    </p>
+
+    <h2 class="mt-2 text-3xl font-bold text-slate-900">
+      {{ productState.totalProducts() }}
+    </h2>
+
+  </div>
+
+  <div class="rounded-xl bg-white p-6 shadow-sm">
+
+    <p class="text-sm text-slate-500">
+      Total Stock
+    </p>
+
+    <h2 class="mt-2 text-3xl font-bold text-slate-900">
+      {{ productState.totalStock() }}
+    </h2>
+
+  </div>
+
+  <div class="rounded-xl bg-white p-6 shadow-sm">
+
+    <p class="text-sm text-slate-500">
+      Inventory Value
+    </p>
+
+    <h2 class="mt-2 text-3xl font-bold text-slate-900">
+      {{ productState.inventoryValue() | currency:'USD' }}
+    </h2>
+
+  </div>
+
+</div>
